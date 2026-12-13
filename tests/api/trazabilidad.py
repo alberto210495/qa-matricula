@@ -4,7 +4,6 @@ La cobertura se calcula con fórmulas en la hoja, así que se actualiza sola si 
 Lee los casos de tests/api y los resultados reales de evidencias/pytest_v*.xml.
 Uso (desde la raíz del repositorio):  python tests/api/trazabilidad.py
 """
-from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.formatting.rule import CellIsRule
