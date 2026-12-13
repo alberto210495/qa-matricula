@@ -13,11 +13,12 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
-VERSION = "1.0.0"
 DB_URL = os.getenv("DATABASE_URL", "postgresql://matricula:matricula@localhost:5432/matricula")
 TESORERIA_URL = os.getenv("TESORERIA_URL", "http://localhost:8001")
 # Reproduce las fallas descritas en el acta (ver sut/NOTAS_TI.md). Se desactiva en v1.0.1+.
 MODO_DEFECTOS = os.getenv("MODO_DEFECTOS", "1") == "1"
+# v1.0.0 = sistema con las fallas del acta; v1.0.1 = reglas corregidas (MODO_DEFECTOS=0)
+VERSION = "1.0.0" if MODO_DEFECTOS else "1.0.1"
 
 http = httpx.Client(base_url=TESORERIA_URL, timeout=3, limits=httpx.Limits(max_connections=50, max_keepalive_connections=50))
 pool = ConnectionPool(DB_URL, min_size=2, max_size=int(os.getenv("DB_POOL_MAX", "20")),

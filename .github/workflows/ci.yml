@@ -1,0 +1,103 @@
+# Pipeline de integración continua de QA Matrícula Universitaria (Grupo 7)
+#
+# Evento disparador: cada push a cualquier rama, cada pull request hacia main y ejecución manual.
+# Por cada versión del sistema bajo prueba:
+#   1. Análisis estático del código (ruff: errores de sintaxis y de Python)
+#   2. Construcción de las imágenes y despliegue del ambiente con docker compose
+#   3. Prueba de humo (k6)
+#   4. Suite de pruebas de API (pytest, 31 casos)
+#   5. Prueba de concurrencia sobre el último cupo (k6, 50 usuarios)
+#   6. Artefactos: informes HTML/JSON/JUnit en evidencias/
+#
+# Versiones:
+#   v1.0.1 (MODO_DEFECTOS=0) -> compuerta de regresión: debe pasar completa para integrar a main.
+#   v1.0.0 (MODO_DEFECTOS=1) -> detección: muestra los defectos que la suite encuentra; su fallo es esperado
+#                               y no bloquea la integración.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  analisis:
+    name: Análisis estático
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.8.4
+      - name: ruff (errores de sintaxis, nombres indefinidos, imports sin usar)
+        run: ruff check --select E9,F sut tests data
+
+  pruebas:
+    name: Pruebas ${{ matrix.version }} (${{ matrix.rol }})
+    needs: analisis
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.version == 'v1.0.0' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: v1.0.1
+            modo: "0"
+            rol: regresión
+          - version: v1.0.0
+            modo: "1"
+            rol: detección de defectos
+    env:
+      MODO_DEFECTOS: ${{ matrix.modo }}
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir y desplegar el ambiente
+        run: |
+          docker compose -f docker/docker-compose.yml up -d --build --wait
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/salud && break; sleep 2; done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/api/requirements.txt
+
+      - uses: grafana/setup-k6-action@v1
+
+      - name: Prueba de humo (k6)
+        run: k6 run -e VERSION=${VERSION#v} tests/k6/smoke.js
+
+      - name: Pruebas de API (pytest)
+        run: |
+          python -m pytest --html=evidencias/pytest_${VERSION}.html --self-contained-html \
+                           --junitxml=evidencias/pytest_${VERSION}.xml
+
+      - name: Concurrencia sobre el último cupo (k6, 50 usuarios)
+        if: always()
+        run: |
+          docker compose -f docker/docker-compose.yml exec -T db psql -q -U matricula -d matricula -f /seed/seed.sql
+          k6 run -e USUARIOS=50 -e VERSION=${VERSION#v} tests/k6/concurrencia_ultimo_cupo.js
+
+      - name: Catálogo de casos con resultados
+        if: always()
+        run: python tests/api/catalogo.py
+
+      - name: Registro de la API
+        if: failure()
+        run: docker compose -f docker/docker-compose.yml logs api
+
+      - name: Publicar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-${{ matrix.version }}
+          path: |
+            evidencias/
+            docs/casos_de_prueba.md
+
+      - name: Apagar el ambiente
+        if: always()
+        run: docker compose -f docker/docker-compose.yml down -v
