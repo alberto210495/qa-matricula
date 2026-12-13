@@ -19,3 +19,7 @@ Thumbs.db
 
 # Datos generados localmente (los datos base versionados van en data/seed/)
 data/generated/
+
+# Pytest
+.pytest_cache/
+assets/
