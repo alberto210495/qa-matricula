@@ -5,9 +5,11 @@
 #   1. Análisis estático del código (ruff: errores de sintaxis y de Python)
 #   2. Construcción de las imágenes y despliegue del ambiente con docker compose
 #   3. Prueba de humo (k6)
-#   4. Suite de pruebas de API (pytest, 31 casos)
-#   5. Prueba de concurrencia sobre el último cupo (k6, 50 usuarios)
-#   6. Artefactos: informes HTML/JSON/JUnit en evidencias/
+#   4. Suite de pruebas de API (pytest, 37 casos)
+#   5. Concurrencia sobre el último cupo (k6, 2, 10, 50 y 200 usuarios)
+#   6. Verificación de integridad en la base al final de la corrida (sql/verificar_coherencia.sql)
+#   7. Carga corta de regresión (k6, 50 usuarios, solo v1.0.1); la carga completa y el estrés se corren a mano
+#   8. Artefactos: informes HTML/JSON/JUnit en evidencias/
 #
 # Versiones:
 #   v1.0.1 (MODO_DEFECTOS=0) -> compuerta de regresión: debe pasar completa para integrar a main.
@@ -75,11 +77,29 @@ jobs:
           python -m pytest --html=evidencias/pytest_${VERSION}.html --self-contained-html \
                            --junitxml=evidencias/pytest_${VERSION}.xml
 
-      - name: Concurrencia sobre el último cupo (k6, 50 usuarios)
+      - name: Concurrencia sobre el último cupo (k6, 2, 10, 50 y 200 usuarios)
         if: always()
         run: |
+          estado=0
+          for n in 2 10 50 200; do
+            docker compose -f docker/docker-compose.yml exec -T db psql -q -U matricula -d matricula -f /seed/seed.sql
+            k6 run -e USUARIOS=$n -e VERSION=${VERSION#v} tests/k6/concurrencia_ultimo_cupo.js || estado=1
+          done
+          exit $estado
+
+      - name: Verificación de integridad en la base (SCRUM-24)
+        if: always()
+        run: |
+          filas=$(docker compose -f docker/docker-compose.yml exec -T db psql -At -U matricula -d matricula -f /sql/verificar_coherencia.sql)
+          echo "$filas" > evidencias/integridad_${VERSION}.txt
+          if [ -n "$filas" ]; then echo "Fallas de integridad:"; echo "$filas"; exit 1; fi
+          echo "0 fallas de integridad: sin sobrecupo, prerrequisitos, choques, bloqueos ni exceso de créditos"
+
+      - name: Carga corta de regresión (k6, 50 usuarios)
+        if: always() && matrix.version == 'v1.0.1'
+        run: |
           docker compose -f docker/docker-compose.yml exec -T db psql -q -U matricula -d matricula -f /seed/seed.sql
-          k6 run -e USUARIOS=50 -e VERSION=${VERSION#v} tests/k6/concurrencia_ultimo_cupo.js
+          k6 run -e USUARIOS=50 -e RAMPA=30s -e SOSTENIDO=1m -e CORRIDA=ci -e VERSION=${VERSION#v} tests/k6/carga_pico.js
 
       - name: Catálogo de casos con resultados
         if: always()

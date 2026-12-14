@@ -68,3 +68,13 @@ def test_cp_lim_06_estudiante_inexistente(api):
     """
     st, c = api.inscribir(999999, 40)
     assert (st, codigo(c)) == (404, "ESTUDIANTE_NO_EXISTE")
+
+
+def test_cp_lim_07_un_credito_sobre_el_limite(api):
+    """CP-LIM-07 · SCRUM-37 · RN-LIM-01 · valor límite exacto (máximo + 1)
+    Dado que el estudiante 5002 tiene 16 créditos y el máximo es 18
+    Cuando intenta inscribirse en GEN095 (3 créditos, sección 45)
+    Entonces es rechazado con RN-LIM-01: 19 créditos supera el máximo por uno
+    """
+    st, c = api.inscribir(5002, 45)
+    assert (st, codigo(c)) == (409, "RN-LIM-01")

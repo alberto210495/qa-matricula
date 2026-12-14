@@ -1,0 +1,7 @@
+Verificación de integridad · v1.0.1 · 14/12/2026
+sql/verificar_coherencia.sql debe devolver 0 filas; sql/verificar_cupos.sql debe resumir 0|0 (secciones con sobrecupo | estudiantes de más)
+
+Después de la carga, corrida 1: coherencia 0 filas · cupos 0|0
+Después de la carga, corrida 2: coherencia 0 filas · cupos 0|0
+Después de la carga, corrida 3: coherencia 0 filas · cupos 0|0
+Después del estrés, 25 etapas: coherencia 0 filas · cupos 0|0

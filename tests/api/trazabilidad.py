@@ -23,9 +23,9 @@ REQUISITOS = [
 REGLAS = [
     ("RN-CUP-01", "Una sección no puede tener más inscritos que su cupo", "R1", "SCRUM-22, 23, 24", ""),
     ("RN-CUP-02", "Un cupo liberado por un retiro se asigna a una sola solicitud", "R1", "SCRUM-25",
-     "Cubierto en forma secuencial; el retiro simultáneo queda pendiente (SCRUM-25)"),
+     "Cubierto en forma secuencial y simultánea"),
     ("RN-CUP-03", "Lo que ve el estudiante coincide con lo registrado", "R5", "SCRUM-26",
-     "Se verifica la oferta; falta verificar la matrícula confirmada contra la base"),
+     "Se verifican la oferta y la matrícula confirmada contra la base"),
     ("RN-PRE-01", "Cada prerrequisito debe estar aprobado", "R2", "SCRUM-27, 28", ""),
     ("RN-PRE-02", "Con varios prerrequisitos deben cumplirse todos", "R2", "SCRUM-29", ""),
     ("RN-PRE-03", "Un prerrequisito reprobado o en curso no habilita", "R2", "SCRUM-27, 28, 29", ""),
@@ -38,9 +38,9 @@ REGLAS = [
     ("RN-LIM-02", "No se inscribe en sección cerrada o sin cupo", "R1", "SCRUM-37", ""),
     ("RN-LIM-03", "Cancelar o que expire la sesión libera los cupos", "R5", "SCRUM-37",
      "Cubierta la cancelación; la expiración de sesión no aplica a la API sin sesiones"),
-    ("RNF-01", "Tiempo de respuesta p95 bajo carga", "R1–R5", "SCRUM-35, 40", "Pendiente: prueba de carga (CP-REN-01 a 03)"),
-    ("RNF-02", "Tasa de error < 1 % bajo carga", "R1–R5", "SCRUM-35, 40", "Pendiente: prueba de carga (CP-REN-01 a 03)"),
-    ("RNF-03", "Degradación controlada por encima de la capacidad", "R1–R5", "SCRUM-36", "Pendiente: prueba de estrés (CP-REN-04)"),
+    ("RNF-01", "Tiempo de respuesta p95 bajo carga", "R1–R5", "SCRUM-35, 40", "3 corridas de carga con 300 usuarios en k6"),
+    ("RNF-02", "Tasa de error < 1 % bajo carga", "R1–R5", "SCRUM-35, 40", "3 corridas de carga con 300 usuarios en k6"),
+    ("RNF-03", "Degradación controlada por encima de la capacidad", "R1–R5", "SCRUM-36", "Estrés en k6 y verificación SQL posterior"),
 ]
 
 # Reglas que verifica cada caso automatizado
@@ -56,10 +56,41 @@ REGLAS_POR_CASO = {
     "CP-BLO-04": "RN-BLO-01", "CP-BLO-05": "RN-BLO-03",
     "CP-LIM-01": "RN-LIM-01", "CP-LIM-02": "RN-LIM-01", "CP-LIM-03": "RN-LIM-02",
     "CP-LIM-04": "Validación de entrada", "CP-LIM-05": "RN-LIM-03", "CP-LIM-06": "Validación de entrada",
+    "CP-CUP-06": "RN-CUP-01", "CP-CUP-07": "RN-CUP-02", "CP-CUP-08": "RN-CUP-03",
+    "CP-PRE-09": "RN-PRE-01, RN-PRE-02", "CP-PRE-10": "RN-PRE-02", "CP-LIM-07": "RN-LIM-01",
 }
 
+
+def casos_k6():
+    """CP-REN-01 a 04: resultados de k6 en evidencias/carga_v*_corrida*.json y estres_v*.json."""
+    import json
+    ev = RAIZ / "evidencias"
+    cargas = sorted(ev.glob("carga_v1.0.1_corrida[0-9].json"))
+    estres = ev / "estres_v1.0.1.json"
+    datos = [json.loads(f.read_text(encoding="utf-8")) for f in cargas]
+
+    def todas(cond):
+        return "Aprobado" if datos and all(cond(d) for d in datos) else ("Fallido" if datos else "Sin ejecutar")
+
+    ops = lambda d, nombres: [d["por_operacion"][o] for o in nombres if o in d["por_operacion"]]
+    filas = [
+        ("CP-REN-01", "Consulta de oferta con 300 usuarios: p95 ≤ 1 s y p99 ≤ 4 s", "RNF-01",
+         todas(lambda d: all(x["p95_ms"] <= 1000 and x["p99_ms"] <= 4000 for x in ops(d, ["oferta"])))),
+        ("CP-REN-02", "Inscribir, retirar y confirmar con 300 usuarios: p95 ≤ 2 s y p99 ≤ 4 s", "RNF-01",
+         todas(lambda d: all(x["p95_ms"] <= 2000 and x["p99_ms"] <= 4000 for x in ops(d, ["inscribir", "retirar", "confirmar"])))),
+        ("CP-REN-03", "Errores del servidor < 1 % con 300 usuarios", "RNF-02",
+         todas(lambda d: d["tasa_errores_servidor_pct"] < 1)),
+    ]
+    if estres.exists():
+        e = json.loads(estres.read_text(encoding="utf-8"))
+        filas.append(("CP-REN-04", "Estrés hasta el punto de quiebre sin sobrecupo ni datos inconsistentes", "RNF-03",
+                      "Aprobado" if e.get("integridad_despues") == "0 fallas" else "Fallido"))
+    else:
+        filas.append(("CP-REN-04", "Estrés hasta el punto de quiebre sin sobrecupo ni datos inconsistentes", "RNF-03", "Sin ejecutar"))
+    return filas
+
 DEFECTOS = [
-    ("SCRUM-45", "DEF-01 · Sobrecupo con solicitudes simultáneas", "RN-CUP-01", "CP-CUP-02", "Crítica", "Highest"),
+    ("SCRUM-45", "DEF-01 · Sobrecupo con solicitudes simultáneas", "RN-CUP-01", "CP-CUP-02, CP-CUP-06, CP-CUP-07", "Crítica", "Highest"),
     ("SCRUM-46", "DEF-02 · Prerrequisito en curso aceptado como aprobado", "RN-PRE-03", "CP-PRE-04, CP-PRE-07", "Alta", "High"),
     ("SCRUM-47", "DEF-03 · Choques de horario no detectados", "RN-HOR-01", "CP-HOR-03, CP-HOR-05", "Alta", "High"),
     ("SCRUM-48", "DEF-04 · Bloqueo a mitad de la matrícula no revalidado", "RN-BLO-03", "CP-BLO-05", "Alta", "High"),
@@ -115,6 +146,11 @@ def main():
         filas.append([c["id"], c["objetivo"], c["historia"], REGLAS_POR_CASO.get(c["id"], c["regla"]), c["entonces"]]
                      + [res[v][1].get(c["prueba"], ("Sin ejecutar", ""))[0] for v in versiones]
                      + [defecto_de.get(c["id"], "—"), f"tests/api/{c['archivo']}::{c['prueba']}"])
+    for cp, esperado, regla, resultado in casos_k6():
+        historia = "SCRUM-36" if cp == "CP-REN-04" else "SCRUM-35, 40"
+        filas.append([cp, "O5 · Rendimiento bajo carga", historia, regla, esperado]
+                     + [resultado if v == "v1.0.1" else "Sin ejecutar" for v in versiones]
+                     + ["—", "tests/k6/estres.js" if cp == "CP-REN-04" else "tests/k6/carga_pico.js"])
     ws_c = hoja(wb, "Casos", enc, filas, [11, 38, 18, 22, 46] + [14] * len(versiones) + [11, 60])
     if versiones:
         colorear(ws_c, f"F2:{get_column_letter(5 + len(versiones))}{ws_c.max_row}")
@@ -160,7 +196,7 @@ def main():
         ("Cobertura de reglas", "=B5/B4", "0%"),
         ("Cobertura de reglas de negocio (sin RNF)", f'=COUNTIFS(Reglas!A2:A{n_reglas},"RN-*",Reglas!F2:F{n_reglas},"Sí")/COUNTIF(Reglas!A2:A{n_reglas},"RN-*")', "0%"),
         ("Requisitos del producto con cobertura total", f"=COUNTIF(Requisitos!F2:F{ws_q.max_row},1)&\" de \"&COUNTA(Requisitos!A2:A{ws_q.max_row})", None),
-        ("Casos automatizados", f"=COUNTA(Casos!A2:A{n_casos})", None),
+        ("Casos automatizados, API y rendimiento", f"=COUNTA(Casos!A2:A{n_casos})", None),
     ]
     for v_i, v in enumerate(versiones):
         col = get_column_letter(6 + v_i)

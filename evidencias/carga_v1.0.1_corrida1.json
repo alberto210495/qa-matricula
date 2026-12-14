@@ -1,0 +1,36 @@
+{
+  "caso": "CP-REN-01 a 03 · carga del pico, 300 usuarios (rampa 5m, sostenido 10m)",
+  "version": "1.0.1",
+  "corrida": "1",
+  "api": "http://localhost:8000",
+  "solicitudes_totales": 114031,
+  "solicitudes_por_segundo": 123.7,
+  "tasa_errores_servidor_pct": 0,
+  "por_operacion": {
+    "oferta": {
+      "solicitudes": 68725,
+      "p95_ms": 6,
+      "p99_ms": 11,
+      "max_ms": 61
+    },
+    "inscribir": {
+      "solicitudes": 34036,
+      "p95_ms": 13,
+      "p99_ms": 21,
+      "max_ms": 99
+    },
+    "retirar": {
+      "solicitudes": 5113,
+      "p95_ms": 5,
+      "p99_ms": 8,
+      "max_ms": 68
+    },
+    "confirmar": {
+      "solicitudes": 6157,
+      "p95_ms": 10,
+      "p99_ms": 17,
+      "max_ms": 58
+    }
+  },
+  "resultado": "APROBADO"
+}

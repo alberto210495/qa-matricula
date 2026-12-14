@@ -84,3 +84,23 @@ def test_cp_pre_08_cadena_completa(api):
     """
     st, _ = api.inscribir(2008, 33)
     assert st == 201
+
+
+def test_cp_pre_09_nivel_intermedio_sin_requisito(api):
+    """CP-PRE-09 · SCRUM-29 · RN-PRE-02 · cadena, nivel intermedio, escenario de error
+    Dado que INF201 requiere INF102 y el estudiante 2001 solo aprobó INF101
+    Cuando intenta inscribirse en INF201 (sección 31)
+    Entonces es rechazado con RN-PRE-01 porque le falta el eslabón INF102
+    """
+    st, c = api.inscribir(2001, 31)
+    assert (st, codigo(c)) == (409, "RN-PRE-01")
+
+
+def test_cp_pre_10_nivel_intermedio_con_requisito(api):
+    """CP-PRE-10 · SCRUM-29 · RN-PRE-02 · cadena, nivel intermedio, escenario exitoso
+    Dado que INF201 requiere INF102 y el estudiante 2006 aprobó INF102
+    Cuando se inscribe en INF201 (sección 31)
+    Entonces la inscripción es aceptada (201)
+    """
+    st, _ = api.inscribir(2006, 31)
+    assert st == 201

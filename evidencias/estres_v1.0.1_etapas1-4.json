@@ -1,0 +1,38 @@
+{
+  "caso": "CP-REN-04 · estrés, +100 usuarios cada 2 minutos hasta superar 5 % de errores",
+  "version": "1.0.1",
+  "api": "http://localhost:8000",
+  "etapas": [
+    {
+      "etapa": 1,
+      "usuarios": 100,
+      "tasa_errores_pct": 0,
+      "p95_ms": 6,
+      "p99_ms": 9
+    },
+    {
+      "etapa": 2,
+      "usuarios": 200,
+      "tasa_errores_pct": 0,
+      "p95_ms": 7,
+      "p99_ms": 11
+    },
+    {
+      "etapa": 3,
+      "usuarios": 300,
+      "tasa_errores_pct": 0,
+      "p95_ms": 7,
+      "p99_ms": 11
+    },
+    {
+      "etapa": 4,
+      "usuarios": 400,
+      "tasa_errores_pct": 0,
+      "p95_ms": 9,
+      "p99_ms": 15
+    }
+  ],
+  "tramo": "etapas 1 a 4",
+  "punto_de_quiebre": "no se alcanzó hasta 400 usuarios",
+  "capacidad_con_menos_de_1pct_errores": "400 usuarios"
+}

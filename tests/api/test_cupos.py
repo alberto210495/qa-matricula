@@ -77,3 +77,77 @@ def test_cp_cup_05_oferta_coincide_con_base(api):
     _, oferta = api.oferta("INF101")
     s1 = next(s for s in oferta if s["seccion_id"] == 1)
     assert (s1["inscritos"], s1["disponibles"]) == (inscritos(1), 0)
+
+
+@pytest.mark.concurrencia
+def test_cp_cup_06_varias_secciones_pocos_cupos():
+    """CP-CUP-06 · SCRUM-22 · RN-CUP-01 · escenario de concurrencia
+    Dado que las secciones 3 a 22 tienen 3 cupos cada una y ningún inscrito
+    Cuando 300 estudiantes (1001–1300) se inscriben al mismo tiempo, 15 por sección
+    Entonces cada sección acepta exactamente 3, rechaza 12 con RN-CUP-01
+    y ninguna queda con sobrecupo en la base
+    """
+    pares = [(1001 + i, 3 + i // 15) for i in range(300)]
+
+    def solicitar(p):
+        return p[1], Api().inscribir(*p)
+
+    with ThreadPoolExecutor(max_workers=50) as ex:
+        resultados = list(ex.map(solicitar, pares))
+    for s in range(3, 23):
+        aceptadas = sum(1 for sec, (st, _) in resultados if sec == s and st == 201)
+        rechazadas = sum(1 for sec, (st, c) in resultados if sec == s and st == 409 and codigo(c) == "RN-CUP-01")
+        assert (aceptadas, rechazadas, inscritos(s)) == (3, 12, 3), f"Sección {s}: {aceptadas} aceptadas, {inscritos(s)} en base"
+
+
+@pytest.mark.concurrencia
+def test_cp_cup_07_retiro_e_inscripcion_simultaneos(api):
+    """CP-CUP-07 · SCRUM-25 · RN-CUP-02 · escenario de concurrencia
+    Dado que la sección 2 está llena con el estudiante 1500
+    Cuando el 1500 se retira al mismo tiempo que 10 estudiantes (1001–1010) intentan inscribirse
+    Entonces el cupo liberado lo toma un solo estudiante: a lo sumo 1 aceptado en la ráfaga,
+    y si la ráfaga llegó antes del retiro, el siguiente intento lo toma y el posterior se rechaza
+    """
+    _, mat = api.matricula(1500)
+    insc = next(i for i in mat["inscripciones"] if i["seccion_id"] == 2)
+
+    def tarea(k):
+        cliente = Api()
+        return ("retiro", cliente.retirar(insc["inscripcion_id"])) if k == 0 else ("insc", cliente.inscribir(1000 + k, 2))
+
+    with ThreadPoolExecutor(max_workers=11) as ex:
+        resultados = list(ex.map(tarea, range(11)))
+    assert dict(resultados)["retiro"][0] == 200
+    aceptadas = sum(1 for t, (st, _) in resultados if t == "insc" and st == 201)
+    assert aceptadas <= 1 and inscritos(2) <= 1
+    st_a, _ = api.inscribir(1011, 2)
+    st_b, c_b = api.inscribir(1012, 2)
+    total = aceptadas + (st_a == 201) + (st_b == 201)
+    assert total == 1 and inscritos(2) == 1, f"El cupo liberado se asignó {total} veces"
+    assert (st_b, codigo(c_b)) == (409, "RN-CUP-01")
+
+
+def test_cp_cup_08_matricula_mostrada_coincide_con_base(api):
+    """CP-CUP-08 · SCRUM-26 · RN-CUP-03 · coherencia de datos (requisito 5)
+    Dado que el estudiante 1001 se inscribe en las secciones 1 y 40 y confirma
+    Cuando consulta su matrícula
+    Entonces ve las dos inscripciones confirmadas y sus créditos, igual que en la base
+    """
+    import psycopg
+    from conftest import DATABASE_URL
+    assert api.inscribir(1001, 1)[0] == 201
+    assert api.inscribir(1001, 40)[0] == 201
+    assert api.confirmar(1001)[0] == 200
+    st, mat = api.matricula(1001)
+    with psycopg.connect(DATABASE_URL) as conn:
+        en_base = conn.execute(
+            """SELECT i.id, i.estado, i.seccion_id FROM inscripciones i
+               WHERE i.estudiante_id = 1001 AND i.estado <> 'retirada' ORDER BY i.id""").fetchall()
+        creditos = conn.execute(
+            """SELECT COALESCE(SUM(c.creditos), 0) FROM inscripciones i JOIN secciones s ON s.id = i.seccion_id
+               JOIN cursos c ON c.codigo = s.curso WHERE i.estudiante_id = 1001 AND i.estado <> 'retirada'""").fetchone()[0]
+    mostradas = [(i["inscripcion_id"], i["estado"], i["seccion_id"]) for i in mat["inscripciones"]]
+    assert st == 200
+    assert mostradas == [tuple(r) for r in en_base]
+    assert all(e == "confirmada" for _, e, _ in mostradas) and len(mostradas) == 2
+    assert mat["creditos"] == creditos

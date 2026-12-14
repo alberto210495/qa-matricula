@@ -22,9 +22,9 @@ Estrategia de pruebas para el sistema de matrícula de la Universidad de Referen
 
 | Carpeta | Contenido |
 |---|---|
-| `docs/` | Acta, EDT, plan de pruebas, informes y diagramas |
+| `docs/` | Avance II, plan de pruebas, umbrales, informe de resultados, recomendaciones, casos y matriz de trazabilidad |
 | `sut/` | Sistema bajo prueba MatriculaRef (una etiqueta de Git por versión) |
-| `tests/api/` | Suite de pruebas de API (pytest): 31 casos con escenarios Dado / Cuando / Entonces |
+| `tests/api/` | Suite de pruebas de API (pytest): 37 casos con escenarios Dado / Cuando / Entonces |
 | `tests/k6/` | Scripts de concurrencia, carga y estrés |
 | `.github/workflows/` | Pipeline de CI: análisis, despliegue, humo, API, concurrencia y evidencias |
 | `sql/` | Consultas de verificación (inscritos ≤ cupo, coherencia) |
@@ -57,7 +57,24 @@ py -m pytest --html=evidencias/pytest_v1.0.0.html --self-contained-html --junitx
 py tests/api/catalogo.py          # catálogo de casos con resultados en docs/casos_de_prueba.md
 ```
 
+Carga y estrés (requieren la base reiniciada; la carga dura 15 minutos y el estrés hasta 50):
+
+```powershell
+.\data\reset.ps1; k6 run -e VERSION=1.0.1 -e CORRIDA=1 tests/k6/carga_pico.js
+.\data\reset.ps1; k6 run -e VERSION=1.0.1 tests/k6/estres.js
+```
+
 Pirámide de pruebas, pipeline y ejecución de la versión corregida: [`docs/automatizacion_ci.md`](docs/automatizacion_ci.md).
+
+## Resultados del cierre · 14/12/2026
+
+| Documento | Contenido |
+|---|---|
+| [`docs/informe_resultados.md`](docs/informe_resultados.md) | Estado de O1 a O6, métricas, defectos, rendimiento y cobertura |
+| [`docs/plan_de_pruebas.md`](docs/plan_de_pruebas.md) | Alcance, niveles, criterios de entrada, salida y suspensión, riesgos |
+| [`docs/umbrales_rendimiento.md`](docs/umbrales_rendimiento.md) | RNF-01 a RNF-03 |
+| [`docs/recomendaciones.md`](docs/recomendaciones.md) | Mejoras priorizadas por impacto |
+| [`evidencias/concurrencia_resumen.md`](evidencias/concurrencia_resumen.md) | 2 a 200 solicitudes sobre un cupo, v1.0.0 frente a v1.0.1 |
 
 - Documentación interactiva de la API (ejecución manual): http://localhost:8000/docs
 - Diferencias entre este ambiente y producción (riesgo R1): [`docs/diferencias_produccion.md`](docs/diferencias_produccion.md)

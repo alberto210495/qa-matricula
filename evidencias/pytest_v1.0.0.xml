@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="31" time="14.462" timestamp="2026-12-13T14:04:04.649153-06:00" hostname="DESKTOP-0IV0PME"><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_01_bloqueo_financiero" time="0.294" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_02_bloqueo_academico" time="0.163" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_03_ambos_bloqueos" time="0.159" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_04_bloqueo_levantado" time="0.508" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_05_bloqueo_a_mitad_de_la_matricula" time="0.529"><failure message="AssertionError: assert (200, None) == (409, 'RN-BLO-03')&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m200#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x000002D5A9D94770&gt;
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="37" time="18.651" timestamp="2026-12-14T13:30:36.947849-06:00" hostname="vm"><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_01_bloqueo_financiero" time="0.100" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_02_bloqueo_academico" time="0.109" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_03_ambos_bloqueos" time="0.106" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_04_bloqueo_levantado" time="0.389" /><testcase classname="tests.api.test_bloqueos" name="test_cp_blo_05_bloqueo_a_mitad_de_la_matricula" time="0.399"><failure message="AssertionError: assert (200, None) == (409, 'RN-BLO-03')&#10;  &#10;  At index 0 diff: 200 != 409&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x7fd98300a3f0&gt;
 
     def test_cp_blo_05_bloqueo_a_mitad_de_la_matricula(api):
         """CP-BLO-05 · SCRUM-34 · RN-BLO-03 · escenario de excepción
@@ -13,10 +13,10 @@
 &gt;       assert (st2, codigo(c2)) == (409, "RN-BLO-03")
 E       AssertionError: assert (200, None) == (409, 'RN-BLO-03')
 E         
-E         At index 0 diff: #x1B[0m#x1B[94m200#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         At index 0 diff: 200 != 409
 E         Use -v to get more diff
 
-tests\api\test_bloqueos.py:60: AssertionError</failure></testcase><testcase classname="tests.api.test_cupos" name="test_cp_cup_01_ultimo_cupo_secuencial" time="0.823" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_02_ultimo_cupo_20_simultaneos" time="0.586"><failure message="AssertionError: Sobrecupo: 20 aceptadas para 1 cupo; la base registra 20 inscritos&#10;assert (20, 0, 20) == (1, 19, 1)&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m20#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m1#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  Use -v to get more diff">@pytest.mark.concurrencia
+tests/api/test_bloqueos.py:60: AssertionError</failure></testcase><testcase classname="tests.api.test_cupos" name="test_cp_cup_01_ultimo_cupo_secuencial" time="0.698" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_02_ultimo_cupo_20_simultaneos" time="0.491"><failure message="AssertionError: Sobrecupo: 20 aceptadas para 1 cupo; la base registra 20 inscritos&#10;assert (20, 0, 20) == (1, 19, 1)&#10;  &#10;  At index 0 diff: 20 != 1&#10;  Use -v to get more diff">@pytest.mark.concurrencia
     def test_cp_cup_02_ultimo_cupo_20_simultaneos():
         """CP-CUP-02 · SCRUM-23 / SCRUM-24 · RN-CUP-01 · escenario de concurrencia
         Dado que la sección 1 tiene cupo 1 y ningún inscrito
@@ -37,10 +37,60 @@ tests\api\test_bloqueos.py:60: AssertionError</failure></testcase><testcase clas
 E       AssertionError: Sobrecupo: 20 aceptadas para 1 cupo; la base registra 20 inscritos
 E       assert (20, 0, 20) == (1, 19, 1)
 E         
-E         At index 0 diff: #x1B[0m#x1B[94m20#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m1#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         At index 0 diff: 20 != 1
 E         Use -v to get more diff
 
-tests\api\test_cupos.py:40: AssertionError</failure></testcase><testcase classname="tests.api.test_cupos" name="test_cp_cup_03_retiro_libera_cupo" time="0.830" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_04_seccion_sin_cupo" time="0.462" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_05_oferta_coincide_con_base" time="0.477" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-01]" time="0.473" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-02]" time="0.470" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-03]" time="0.781"><failure message="AssertionError: CP-HOR-03: lunes 12:00–14:00, inicia antes y se traslapa debería chocar&#10;assert (201, None) == (409, 'RN-HOR-01')&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x000002D5AA2B3390&gt;, cp = 'CP-HOR-03', estudiante = 3003, seccion = 43
+tests/api/test_cupos.py:40: AssertionError</failure></testcase><testcase classname="tests.api.test_cupos" name="test_cp_cup_03_retiro_libera_cupo" time="0.711" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_04_seccion_sin_cupo" time="0.405" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_05_oferta_coincide_con_base" time="0.395" /><testcase classname="tests.api.test_cupos" name="test_cp_cup_06_varias_secciones_pocos_cupos" time="4.974"><failure message="AssertionError: Sección 3: 15 aceptadas, 15 en base&#10;assert (15, 0, 15) == (3, 12, 3)&#10;  &#10;  At index 0 diff: 15 != 3&#10;  Use -v to get more diff">@pytest.mark.concurrencia
+    def test_cp_cup_06_varias_secciones_pocos_cupos():
+        """CP-CUP-06 · SCRUM-22 · RN-CUP-01 · escenario de concurrencia
+        Dado que las secciones 3 a 22 tienen 3 cupos cada una y ningún inscrito
+        Cuando 300 estudiantes (1001–1300) se inscriben al mismo tiempo, 15 por sección
+        Entonces cada sección acepta exactamente 3, rechaza 12 con RN-CUP-01
+        y ninguna queda con sobrecupo en la base
+        """
+        pares = [(1001 + i, 3 + i // 15) for i in range(300)]
+    
+        def solicitar(p):
+            return p[1], Api().inscribir(*p)
+    
+        with ThreadPoolExecutor(max_workers=50) as ex:
+            resultados = list(ex.map(solicitar, pares))
+        for s in range(3, 23):
+            aceptadas = sum(1 for sec, (st, _) in resultados if sec == s and st == 201)
+            rechazadas = sum(1 for sec, (st, c) in resultados if sec == s and st == 409 and codigo(c) == "RN-CUP-01")
+&gt;           assert (aceptadas, rechazadas, inscritos(s)) == (3, 12, 3), f"Sección {s}: {aceptadas} aceptadas, {inscritos(s)} en base"
+E           AssertionError: Sección 3: 15 aceptadas, 15 en base
+E           assert (15, 0, 15) == (3, 12, 3)
+E             
+E             At index 0 diff: 15 != 3
+E             Use -v to get more diff
+
+tests/api/test_cupos.py:100: AssertionError</failure></testcase><testcase classname="tests.api.test_cupos" name="test_cp_cup_07_retiro_e_inscripcion_simultaneos" time="0.419"><failure message="assert (10 &lt;= 1)">api = &lt;conftest.Api object at 0x7fd9805ce8f0&gt;
+
+    @pytest.mark.concurrencia
+    def test_cp_cup_07_retiro_e_inscripcion_simultaneos(api):
+        """CP-CUP-07 · SCRUM-25 · RN-CUP-02 · escenario de concurrencia
+        Dado que la sección 2 está llena con el estudiante 1500
+        Cuando el 1500 se retira al mismo tiempo que 10 estudiantes (1001–1010) intentan inscribirse
+        Entonces el cupo liberado lo toma un solo estudiante: a lo sumo 1 aceptado en la ráfaga,
+        y si la ráfaga llegó antes del retiro, el siguiente intento lo toma y el posterior se rechaza
+        """
+        _, mat = api.matricula(1500)
+        insc = next(i for i in mat["inscripciones"] if i["seccion_id"] == 2)
+    
+        def tarea(k):
+            cliente = Api()
+            return ("retiro", cliente.retirar(insc["inscripcion_id"])) if k == 0 else ("insc", cliente.inscribir(1000 + k, 2))
+    
+        with ThreadPoolExecutor(max_workers=11) as ex:
+            resultados = list(ex.map(tarea, range(11)))
+        assert dict(resultados)["retiro"][0] == 200
+        aceptadas = sum(1 for t, (st, _) in resultados if t == "insc" and st == 201)
+&gt;       assert aceptadas &lt;= 1 and inscritos(2) &lt;= 1
+E       assert (10 &lt;= 1)
+
+tests/api/test_cupos.py:122: AssertionError</failure></testcase><testcase classname="tests.api.test_cupos" name="test_cp_cup_08_matricula_mostrada_coincide_con_base" time="0.715" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-01]" time="0.397" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-02]" time="0.397" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-03]" time="0.694"><failure message="AssertionError: CP-HOR-03: lunes 12:00–14:00, inicia antes y se traslapa debería chocar&#10;assert (201, None) == (409, 'RN-HOR-01')&#10;  &#10;  At index 0 diff: 201 != 409&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x7fd9805cfcf0&gt;, cp = 'CP-HOR-03'
+estudiante = 3003, seccion = 43
 descripcion = 'lunes 12:00–14:00, inicia antes y se traslapa', choca = True
 
     @pytest.mark.parametrize("cp, estudiante, seccion, descripcion, choca", CASOS, ids=[c[0] for c in CASOS])
@@ -59,10 +109,11 @@ descripcion = 'lunes 12:00–14:00, inicia antes y se traslapa', choca = True
 E           AssertionError: CP-HOR-03: lunes 12:00–14:00, inicia antes y se traslapa debería chocar
 E           assert (201, None) == (409, 'RN-HOR-01')
 E             
-E             At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E             At index 0 diff: 201 != 409
 E             Use -v to get more diff
 
-tests\api\test_horario.py:36: AssertionError</failure></testcase><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-04]" time="0.488" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-05]" time="0.771"><failure message="AssertionError: CP-HOR-05: lunes 11:00–17:00, contiene a la base debería chocar&#10;assert (201, None) == (409, 'RN-HOR-01')&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x000002D5AA2B34D0&gt;, cp = 'CP-HOR-05', estudiante = 3005, seccion = 47
+tests/api/test_horario.py:36: AssertionError</failure></testcase><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-04]" time="0.421" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-05]" time="0.724"><failure message="AssertionError: CP-HOR-05: lunes 11:00–17:00, contiene a la base debería chocar&#10;assert (201, None) == (409, 'RN-HOR-01')&#10;  &#10;  At index 0 diff: 201 != 409&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x7fd9805ccc30&gt;, cp = 'CP-HOR-05'
+estudiante = 3005, seccion = 47
 descripcion = 'lunes 11:00–17:00, contiene a la base', choca = True
 
     @pytest.mark.parametrize("cp, estudiante, seccion, descripcion, choca", CASOS, ids=[c[0] for c in CASOS])
@@ -81,10 +132,10 @@ descripcion = 'lunes 11:00–17:00, contiene a la base', choca = True
 E           AssertionError: CP-HOR-05: lunes 11:00–17:00, contiene a la base debería chocar
 E           assert (201, None) == (409, 'RN-HOR-01')
 E             
-E             At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E             At index 0 diff: 201 != 409
 E             Use -v to get more diff
 
-tests\api\test_horario.py:36: AssertionError</failure></testcase><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-06]" time="0.739" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-07]" time="0.767" /><testcase classname="tests.api.test_limites" name="test_cp_lim_01_creditos_en_el_limite" time="0.468" /><testcase classname="tests.api.test_limites" name="test_cp_lim_02_creditos_sobre_el_limite" time="0.180" /><testcase classname="tests.api.test_limites" name="test_cp_lim_03_seccion_cerrada" time="0.158" /><testcase classname="tests.api.test_limites" name="test_cp_lim_04_inscripcion_duplicada" time="0.495" /><testcase classname="tests.api.test_limites" name="test_cp_lim_05_cancelar_libera_cupos" time="0.823" /><testcase classname="tests.api.test_limites" name="test_cp_lim_06_estudiante_inexistente" time="0.154" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_01_prerrequisito_aprobado" time="0.457" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_02_prerrequisito_reprobado" time="0.111" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_03_sin_historial" time="0.162" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_04_prerrequisito_en_curso" time="0.417"><failure message="AssertionError: assert (201, None) == (409, 'RN-PRE-01')&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x000002D5AA2B38E0&gt;
+tests/api/test_horario.py:36: AssertionError</failure></testcase><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-06]" time="0.695" /><testcase classname="tests.api.test_horario" name="test_choque_de_horario[CP-HOR-07]" time="0.713" /><testcase classname="tests.api.test_limites" name="test_cp_lim_01_creditos_en_el_limite" time="0.406" /><testcase classname="tests.api.test_limites" name="test_cp_lim_02_creditos_sobre_el_limite" time="0.087" /><testcase classname="tests.api.test_limites" name="test_cp_lim_03_seccion_cerrada" time="0.082" /><testcase classname="tests.api.test_limites" name="test_cp_lim_04_inscripcion_duplicada" time="0.393" /><testcase classname="tests.api.test_limites" name="test_cp_lim_05_cancelar_libera_cupos" time="0.747" /><testcase classname="tests.api.test_limites" name="test_cp_lim_06_estudiante_inexistente" time="0.082" /><testcase classname="tests.api.test_limites" name="test_cp_lim_07_un_credito_sobre_el_limite" time="0.083" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_01_prerrequisito_aprobado" time="0.384" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_02_prerrequisito_reprobado" time="0.113" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_03_sin_historial" time="0.097" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_04_prerrequisito_en_curso" time="0.412"><failure message="AssertionError: assert (201, None) == (409, 'RN-PRE-01')&#10;  &#10;  At index 0 diff: 201 != 409&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x7fd982f4e9e0&gt;
 
     def test_cp_pre_04_prerrequisito_en_curso(api):
         """CP-PRE-04 · SCRUM-28 · RN-PRE-01 · escenario alternativo
@@ -96,10 +147,10 @@ tests\api\test_horario.py:36: AssertionError</failure></testcase><testcase class
 &gt;       assert (st, codigo(c)) == (409, "RN-PRE-01")
 E       AssertionError: assert (201, None) == (409, 'RN-PRE-01')
 E         
-E         At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         At index 0 diff: 201 != 409
 E         Use -v to get more diff
 
-tests\api\test_prerrequisitos.py:46: AssertionError</failure></testcase><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_05_varios_prerrequisitos_incompletos" time="0.175" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_06_varios_prerrequisitos_completos" time="0.476" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_07_cadena_con_eslabon_en_curso" time="0.467"><failure message="AssertionError: assert (201, None) == (409, 'RN-PRE-01')&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x000002D5A9DB8190&gt;
+tests/api/test_prerrequisitos.py:46: AssertionError</failure></testcase><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_05_varios_prerrequisitos_incompletos" time="0.081" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_06_varios_prerrequisitos_completos" time="0.382" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_07_cadena_con_eslabon_en_curso" time="0.386"><failure message="AssertionError: assert (201, None) == (409, 'RN-PRE-01')&#10;  &#10;  At index 0 diff: 201 != 409&#10;  Use -v to get more diff">api = &lt;conftest.Api object at 0x7fd982f4eee0&gt;
 
     def test_cp_pre_07_cadena_con_eslabon_en_curso(api):
         """CP-PRE-07 · SCRUM-29 · RN-PRE-01 · escenario alternativo
@@ -111,7 +162,7 @@ tests\api\test_prerrequisitos.py:46: AssertionError</failure></testcase><testcas
 &gt;       assert (st, codigo(c)) == (409, "RN-PRE-01")
 E       AssertionError: assert (201, None) == (409, 'RN-PRE-01')
 E         
-E         At index 0 diff: #x1B[0m#x1B[94m201#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m409#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         At index 0 diff: 201 != 409
 E         Use -v to get more diff
 
-tests\api\test_prerrequisitos.py:76: AssertionError</failure></testcase><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_08_cadena_completa" time="0.460" /></testsuite></testsuites>
+tests/api/test_prerrequisitos.py:76: AssertionError</failure></testcase><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_08_cadena_completa" time="0.414" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_09_nivel_intermedio_sin_requisito" time="0.087" /><testcase classname="tests.api.test_prerrequisitos" name="test_cp_pre_10_nivel_intermedio_con_requisito" time="0.390" /></testsuite></testsuites>

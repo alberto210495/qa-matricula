@@ -1,0 +1,7 @@
+{
+  "caso": "CP-CUP · 200 solicitudes simultáneas sobre la sección 1 (cupo 1)",
+  "aceptadas": 20,
+  "rechazadas": 180,
+  "sobrecupo": 19,
+  "resultado": "FALLIDO"
+}

@@ -1,0 +1,188 @@
+{
+  "caso": "CP-REN-04 · estrés, +100 usuarios cada 2 minutos hasta superar 5 % de errores",
+  "version": "1.0.1",
+  "fecha": "14/12/2026",
+  "ejecucion": "7 tramos de 4 etapas y uno de 1, sin reiniciar la base entre tramos; k6 y el sistema en la misma máquina de 2 núcleos",
+  "etapas": [
+    {
+      "etapa": 1,
+      "usuarios": 100,
+      "tasa_errores_pct": 0,
+      "p95_ms": 6,
+      "p99_ms": 9
+    },
+    {
+      "etapa": 2,
+      "usuarios": 200,
+      "tasa_errores_pct": 0,
+      "p95_ms": 7,
+      "p99_ms": 11
+    },
+    {
+      "etapa": 3,
+      "usuarios": 300,
+      "tasa_errores_pct": 0,
+      "p95_ms": 7,
+      "p99_ms": 11
+    },
+    {
+      "etapa": 4,
+      "usuarios": 400,
+      "tasa_errores_pct": 0,
+      "p95_ms": 9,
+      "p99_ms": 15
+    },
+    {
+      "etapa": 5,
+      "usuarios": 500,
+      "tasa_errores_pct": 0,
+      "p95_ms": 16,
+      "p99_ms": 222
+    },
+    {
+      "etapa": 6,
+      "usuarios": 600,
+      "tasa_errores_pct": 0,
+      "p95_ms": 20,
+      "p99_ms": 44
+    },
+    {
+      "etapa": 7,
+      "usuarios": 700,
+      "tasa_errores_pct": 0,
+      "p95_ms": 28,
+      "p99_ms": 54
+    },
+    {
+      "etapa": 8,
+      "usuarios": 800,
+      "tasa_errores_pct": 0,
+      "p95_ms": 66,
+      "p99_ms": 192
+    },
+    {
+      "etapa": 9,
+      "usuarios": 900,
+      "tasa_errores_pct": 0,
+      "p95_ms": 388,
+      "p99_ms": 696
+    },
+    {
+      "etapa": 10,
+      "usuarios": 1000,
+      "tasa_errores_pct": 0,
+      "p95_ms": 623,
+      "p99_ms": 746
+    },
+    {
+      "etapa": 11,
+      "usuarios": 1100,
+      "tasa_errores_pct": 0,
+      "p95_ms": 876,
+      "p99_ms": 1035
+    },
+    {
+      "etapa": 12,
+      "usuarios": 1200,
+      "tasa_errores_pct": 0,
+      "p95_ms": 1214,
+      "p99_ms": 1368
+    },
+    {
+      "etapa": 13,
+      "usuarios": 1300,
+      "tasa_errores_pct": 0,
+      "p95_ms": 1655,
+      "p99_ms": 1974
+    },
+    {
+      "etapa": 14,
+      "usuarios": 1400,
+      "tasa_errores_pct": 0,
+      "p95_ms": 1666,
+      "p99_ms": 1810
+    },
+    {
+      "etapa": 15,
+      "usuarios": 1500,
+      "tasa_errores_pct": 0,
+      "p95_ms": 2003,
+      "p99_ms": 2187
+    },
+    {
+      "etapa": 16,
+      "usuarios": 1600,
+      "tasa_errores_pct": 0,
+      "p95_ms": 2300,
+      "p99_ms": 2493
+    },
+    {
+      "etapa": 17,
+      "usuarios": 1700,
+      "tasa_errores_pct": 0,
+      "p95_ms": 2845,
+      "p99_ms": 3144
+    },
+    {
+      "etapa": 18,
+      "usuarios": 1800,
+      "tasa_errores_pct": 0,
+      "p95_ms": 3057,
+      "p99_ms": 3256
+    },
+    {
+      "etapa": 19,
+      "usuarios": 1900,
+      "tasa_errores_pct": 0,
+      "p95_ms": 3185,
+      "p99_ms": 3374
+    },
+    {
+      "etapa": 20,
+      "usuarios": 2000,
+      "tasa_errores_pct": 0,
+      "p95_ms": 3498,
+      "p99_ms": 3745
+    },
+    {
+      "etapa": 21,
+      "usuarios": 2100,
+      "tasa_errores_pct": 0,
+      "p95_ms": 3550,
+      "p99_ms": 3765
+    },
+    {
+      "etapa": 22,
+      "usuarios": 2200,
+      "tasa_errores_pct": 0,
+      "p95_ms": 4219,
+      "p99_ms": 4408
+    },
+    {
+      "etapa": 23,
+      "usuarios": 2300,
+      "tasa_errores_pct": 0,
+      "p95_ms": 4542,
+      "p99_ms": 4698
+    },
+    {
+      "etapa": 24,
+      "usuarios": 2400,
+      "tasa_errores_pct": 0,
+      "p95_ms": 4799,
+      "p99_ms": 4958
+    },
+    {
+      "etapa": 25,
+      "usuarios": 2500,
+      "tasa_errores_pct": 0,
+      "p95_ms": 5938,
+      "p99_ms": 6746
+    }
+  ],
+  "punto_de_quiebre": "no se alcanzó: 0 % de errores del servidor en las 25 etapas, hasta 2 500 usuarios",
+  "capacidad_dentro_de_rnf01": "1100 usuarios con p95 global ≤ 1 s; 2100 usuarios con p99 ≤ 4 s",
+  "degradacion": "el sistema no falla: se vuelve más lento de forma gradual, de p95 9 ms con 400 usuarios a 5 938 ms con 2 500",
+  "integridad_despues": "0 fallas",
+  "verificacion_sql": "sql/verificar_cupos.sql: 0 secciones con sobrecupo; sql/verificar_coherencia.sql: 0 filas"
+}
